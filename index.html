@@ -1,0 +1,438 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stone Game | Human vs Computer</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #141e30, #243b55);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 650px;
+            background: rgba(255,255,255,0.09);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 10px 35px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            color: #ffd166;
+        }
+
+        .subtitle {
+            color: #d1d5db;
+            margin-bottom: 25px;
+        }
+
+        .setup {
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: 100%;
+            max-width: 220px;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            font-size: 16px;
+            text-align: center;
+            margin: 10px;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            opacity: 0.9;
+        }
+
+        button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .start-btn {
+            background: #06d6a0;
+            color: #102a43;
+        }
+
+        .stone-count {
+            font-size: 25px;
+            font-weight: bold;
+            margin: 25px 0;
+            color: #ffd166;
+        }
+
+        .stone-area {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            min-height: 100px;
+            margin: 25px 0;
+        }
+
+        .stone {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #b0bec5, #546e7a);
+            box-shadow: 3px 4px 7px rgba(0,0,0,0.4);
+        }
+
+        .turn {
+            font-size: 20px;
+            font-weight: bold;
+            margin: 20px 0;
+            color: #06d6a0;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .remove-btn {
+            background: #ffd166;
+            color: #243b55;
+            min-width: 130px;
+        }
+
+        .restart-btn {
+            background: #ef476f;
+            color: white;
+            margin-top: 15px;
+        }
+
+        .message {
+            min-height: 30px;
+            margin-top: 15px;
+            color: #ffd166;
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        .scoreboard {
+            display: flex;
+            justify-content: space-around;
+            gap: 10px;
+            margin-top: 25px;
+            padding: 15px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 12px;
+        }
+
+        .scoreboard p {
+            margin: 5px;
+            color: #d1d5db;
+        }
+
+        .scoreboard strong {
+            color: #ffd166;
+            font-size: 22px;
+        }
+
+        .rules {
+            margin-top: 25px;
+            padding: 15px;
+            background: rgba(0,0,0,0.15);
+            border-radius: 10px;
+            color: #d1d5db;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        @media(max-width: 480px) {
+            .game-container {
+                padding: 20px 12px;
+            }
+
+            h1 {
+                font-size: 25px;
+            }
+
+            .stone {
+                width: 27px;
+                height: 27px;
+            }
+
+            .actions {
+                gap: 8px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="game-container">
+
+    <h1>🪨 STONE GAME</h1>
+    <p class="subtitle">Human vs Computer Challenge</p>
+
+    <div class="setup">
+        <label for="totalStones">Enter Number of Stones</label>
+        <br>
+        <input type="number" id="totalStones"
+               min="1" max="100" value="15">
+        <br>
+        <button class="start-btn" onclick="startGame()">
+            Start Game
+        </button>
+    </div>
+
+    <div class="stone-count">
+        Stones Left: <span id="count">15</span>
+    </div>
+
+    <div class="stone-area" id="stoneArea"></div>
+
+    <div class="turn" id="turn">
+        Your Turn!
+    </div>
+
+    <div class="actions">
+        <button class="remove-btn" id="remove1"
+                onclick="humanMove(1)">
+            Remove 1 Stone
+        </button>
+
+        <button class="remove-btn" id="remove2"
+                onclick="humanMove(2)">
+            Remove 2 Stones
+        </button>
+    </div>
+
+    <div class="message" id="message">
+        Choose 1 or 2 stones to remove.
+    </div>
+
+    <button class="restart-btn" onclick="startGame()">
+        🔄 Restart Game
+    </button>
+
+    <div class="scoreboard">
+        <div>
+            <p>Human Wins</p>
+            <strong id="humanScore">0</strong>
+        </div>
+
+        <div>
+            <p>Computer Wins</p>
+            <strong id="computerScore">0</strong>
+        </div>
+    </div>
+
+    <div class="rules">
+        <h3>📜 Game Rules</h3>
+        1. Human plays first.<br>
+        2. Human and computer play alternatively.<br>
+        3. Each player can remove 1 or 2 stones.<br>
+        4. The player removing the last stone wins.<br>
+        5. Computer uses a winning strategy.
+    </div>
+
+</div>
+
+<script>
+
+    let stones = 15;
+    let gameOver = false;
+    let humanWins = 0;
+    let computerWins = 0;
+    let computerTimer = null;
+
+    function startGame() {
+
+        clearTimeout(computerTimer);
+
+        let value = parseInt(
+            document.getElementById("totalStones").value
+        );
+
+        if (!Number.isInteger(value) || value < 1 || value > 100) {
+            alert("Please enter a number between 1 and 100.");
+            return;
+        }
+
+        stones = value;
+        gameOver = false;
+
+        document.getElementById("message").innerText =
+            "Choose 1 or 2 stones to remove.";
+
+        document.getElementById("turn").innerText =
+            "Your Turn!";
+
+        updateGame();
+        enableButtons(true);
+    }
+
+    function updateGame() {
+
+        document.getElementById("count").innerText = stones;
+
+        let area = document.getElementById("stoneArea");
+
+        area.innerHTML = "";
+
+        for (let i = 0; i < stones; i++) {
+
+            let stone = document.createElement("div");
+
+            stone.className = "stone";
+
+            area.appendChild(stone);
+        }
+
+        document.getElementById("humanScore").innerText =
+            humanWins;
+
+        document.getElementById("computerScore").innerText =
+            computerWins;
+
+        document.getElementById("remove1").disabled =
+            gameOver || stones < 1;
+
+        document.getElementById("remove2").disabled =
+            gameOver || stones < 2;
+    }
+
+    function enableButtons(enabled) {
+
+        document.getElementById("remove1").disabled =
+            !enabled || gameOver || stones < 1;
+
+        document.getElementById("remove2").disabled =
+            !enabled || gameOver || stones < 2;
+    }
+
+    function humanMove(number) {
+
+        if (gameOver || number > stones) return;
+
+        stones -= number;
+
+        document.getElementById("message").innerText =
+            "You removed " + number + " stone(s).";
+
+        updateGame();
+
+        if (stones === 0) {
+
+            endGame("human");
+            return;
+        }
+
+        enableButtons(false);
+
+        document.getElementById("turn").innerText =
+            "Computer is thinking...";
+
+        computerTimer = setTimeout(computerMove, 800);
+    }
+
+    function computerMove() {
+
+        if (gameOver) return;
+
+        let move;
+
+        // Computer tries to leave a multiple of 3
+        if (stones % 3 === 1) {
+            move = 1;
+        }
+        else if (stones % 3 === 2) {
+            move = 2;
+        }
+        else {
+            move = 1;
+        }
+
+        stones -= move;
+
+        document.getElementById("message").innerText =
+            "Computer removed " + move + " stone(s).";
+
+        updateGame();
+
+        if (stones === 0) {
+
+            endGame("computer");
+            return;
+        }
+
+        document.getElementById("turn").innerText =
+            "Your Turn!";
+
+        enableButtons(true);
+    }
+
+    function endGame(winner) {
+
+        gameOver = true;
+
+        if (winner === "human") {
+
+            humanWins++;
+
+            document.getElementById("turn").innerText =
+                "🎉 You Won!";
+
+            document.getElementById("message").innerText =
+                "Congratulations! You removed the last stone.";
+
+        } else {
+
+            computerWins++;
+
+            document.getElementById("turn").innerText =
+                "🤖 Computer Won!";
+
+            document.getElementById("message").innerText =
+                "Computer removed the last stone. Try again!";
+        }
+
+        enableButtons(false);
+        updateGame();
+    }
+
+    startGame();
+
+</script>
+
+</body>
+</html>
